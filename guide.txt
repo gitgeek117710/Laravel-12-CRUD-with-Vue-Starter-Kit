@@ -1,0 +1,143 @@
+https://www.youtube.com/watch?v=9zqgnlHNz44&t=230s - Master Laravel 12 CRUD with Vue Starter Kit in Just 1 hour for Beginners
+
+CMD: laravel new lara-vue-crud
+ Which starter kit would you like to install? [None]:
+  [none    ] None
+  [react   ] React
+  [vue     ] Vue
+  [livewire] Livewire
+ > vue
+ Which authentication provider do you prefer? [Laravel's built-in authentication]:
+  [laravel] Laravel's built-in authentication
+  [workos ] WorkOS (Requires WorkOS account)
+ > laravel
+ Which testing framework do you prefer? [Pest]:
+  [0] Pest
+  [1] PHPUnit
+ > 0
+ Would you like to run npm install and npm run build? (yes/no) [yes]:
+ >yes
+
+ CMD: composer run dev <- run the application
+
+ resources/js/components/AppSidebar.vue
+ {
+        title: 'Products',
+        href: '/products',
+        icon: PackageSearch,
+    },
+
+routes/web.php 
+use App\Http\Controllers\ProductController;
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+});
+
+CMD: php artisan make:controller ProductController
+ProductController.php
+use Inertia\Inertia;
+public function index()
+    {
+        return Inertia::render('products/Index');
+    }
+
+create resources/js/pages/products/Index.vue
+copy Dashboard html
+
+ProductController.php
+public function create()
+    {
+        return Inertia::render('products/Create');
+    }
+
+create resources/js/pages/products/Create.vue
+copy product/Index.vue html
+ask chatgpt to create the form which has name, price and description fields
+
+\app\Models\Product.php
+class Product extends Model
+{
+    protected $fillable = ['name', 'description', 'price'];
+}
+
+ProductController.php
+use App\Models\Product;
+
+CMD: php artisan make:migration create_products_table
+That will create a file in database/migrations/. Inside that file, update it like this:
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('products', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');               // Product name
+            $table->decimal('price', 10, 2);      // Product price (up to 99999999.99)
+            $table->text('description')->nullable(); // Optional description
+            $table->timestamps();                 // created_at & updated_at
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('products');
+    }
+};
+
+CMD: php artisan migrate
+
+Add global flash message
+app/Http/Middleware/HandleInertiaRequests.php
+'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'flash' => [
+            'success' => $request->session()->get('success'),
+            'error'   => $request->session()->get('error'),
+            'info'    => $request->session()->get('info'),
+            'warning' => $request->session()->get('warning'),
+            ],
+
+resources/js/pages/products/Index.vue
+<script setup lang="ts">
+const props = defineProps<{
+    flash: {
+        success?: string;
+        error?: string;
+        info?: string;
+        warning?: string;
+    };
+}>();
+</script>
+<div v-if="props.flash.success" class="bg-green-200 p-2 rounded">
+        {{ props.flash.success }}
+  </div>
+  <div v-if="props.flash.error" class="bg-red-200 p-2 rounded">
+    {{ props.flash.error }}
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
